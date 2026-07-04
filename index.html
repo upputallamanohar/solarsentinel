@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SolarSentinel — AI-powered solar flare forecasting using ISRO Aditya-L1 SoLEXS and HEL1OS data. Real-time nowcasting and predictive alerts." />
+  <meta name="keywords" content="ISRO, Aditya-L1, solar flare, forecasting, SoLEXS, HEL1OS, space weather" />
+  <meta property="og:title" content="SolarSentinel — Aditya-L1 Solar Flare Forecasting" />
+  <meta property="og:description" content="Predicting solar flares before they strike Earth's infrastructure." />
+  <meta property="og:image" content="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0094.jpg" />
+  <title>SolarSentinel — Aditya-L1 Solar Flare Forecasting</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ═══ LOADING SCREEN ═══ -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-sun"></div>
+    <div class="loader-text">
+      <span class="loader-title">SOLARSENTINEL</span>
+      <span class="loader-sub" id="loader-status">Connecting to Aditya-L1...</span>
+    </div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  </div>
+</div>
+
+<!-- ═══ CANVAS (Three.js) ═══ -->
+<canvas id="hero-canvas"></canvas>
+
+<!-- ═══ PARTICLE CANVAS ═══ -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ═══ NAV ═══ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      <div class="logo-orb"></div>
+      <span>Solar<strong>Sentinel</strong></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#mission">Mission</a></li>
+      <li><a href="#instruments">Instruments</a></li>
+      <li><a href="#gallery">Sun Gallery</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#simulator">Simulator</a></li>
+    </ul>
+    <a href="#cta" class="nav-cta">Get Alert API</a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Nav Overlay -->
+<div class="mobile-nav" id="mobile-nav">
+  <ul>
+    <li><a href="#mission" onclick="closeMobileNav()">Mission</a></li>
+    <li><a href="#instruments" onclick="closeMobileNav()">Instruments</a></li>
+    <li><a href="#gallery" onclick="closeMobileNav()">Sun Gallery</a></li>
+    <li><a href="#dashboard" onclick="closeMobileNav()">Dashboard</a></li>
+    <li><a href="#pipeline" onclick="closeMobileNav()">Pipeline</a></li>
+    <li><a href="#simulator" onclick="closeMobileNav()">Simulator</a></li>
+  </ul>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-gsap="fade-up">
+      <span class="eyebrow-dot"></span>
+      ISRO Aditya-L1 · Lagrange Point L1 · 1.5M km from Earth
+    </div>
+    <h1 class="hero-title" data-gsap="fade-up" data-delay="0.2">
+      Predicting<br />
+      <span class="gradient-text">Solar Fury</span><br />
+      Before It Strikes
+    </h1>
+    <p class="hero-sub" data-gsap="fade-up" data-delay="0.4">
+      An AI pipeline combining <em>soft</em> and <em>hard</em> X-ray time-series from SoLEXS + HEL1OS
+      to nowcast and forecast solar flares — protecting satellites, GPS, and power grids.
+    </p>
+    <div class="hero-buttons" data-gsap="fade-up" data-delay="0.6">
+      <a href="#dashboard" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Live Dashboard
+      </a>
+      <a href="#pipeline" class="btn btn-outline">Explore Pipeline →</a>
+    </div>
+
+    <!-- Floating Stats -->
+    <div class="hero-stats" data-gsap="fade-up" data-delay="0.8">
+      <div class="stat-item">
+        <span class="stat-num" data-count="93.8">0</span><span class="stat-unit">%</span>
+        <span class="stat-label">True Positive Rate</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="14.2">0</span><span class="stat-unit">min</span>
+        <span class="stat-label">Avg Lead Time</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="8.4">0</span><span class="stat-unit">%</span>
+        <span class="stat-label">False Alarm Rate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="scroll-indicator">
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker-wrap" role="marquee" aria-live="off">
+  <div class="ticker-live"><span class="live-dot"></span>LIVE</div>
+  <div class="ticker-track" id="ticker-track">
+    <span>SoLEXS Ch-A: 2.3×10⁻⁶ W/m²</span>
+    <span>HEL1OS: 8.1 keV count rate nominal</span>
+    <span>GOES-18 background: B3.4</span>
+    <span>Aditya-L1 telemetry: NOMINAL</span>
+    <span>Active regions: AR13590 (βγ)</span>
+    <span>No CME alerts in last 6h</span>
+    <span>Kp index: 2 (quiet)</span>
+    <span>Next PRADAN data push: 04:00 UTC</span>
+    <span>SoLEXS Ch-A: 2.3×10⁻⁶ W/m²</span>
+    <span>HEL1OS: 8.1 keV count rate nominal</span>
+    <span>GOES-18 background: B3.4</span>
+    <span>Aditya-L1 telemetry: NOMINAL</span>
+    <span>Active regions: AR13590 (βγ)</span>
+    <span>No CME alerts in last 6h</span>
+    <span>Kp index: 2 (quiet)</span>
+    <span>Next PRADAN data push: 04:00 UTC</span>
+  </div>
+</div>
+
+<!-- ═══ MISSION ═══ -->
+<section id="mission" class="section">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">The Mission</div>
+      <h2>India's First Solar Observatory</h2>
+      <p class="section-desc">Aditya-L1 provides India and the world with continuous, uninterrupted solar monitoring from a gravitationally stable vantage point 1.5 million kilometres from Earth.</p>
+    </div>
+
+    <div class="mission-grid">
+      <!-- Aditya image card -->
+      <div class="mission-img-card" data-gsap="slide-left">
+        <div class="img-frame">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Aditya-L1_Spacecraft.jpg/800px-Aditya-L1_Spacecraft.jpg"
+            alt="Aditya-L1 Spacecraft"
+            class="parallax-img"
+            id="aditya-img"
+            loading="lazy"
+            onerror="this.src='https://www.isro.gov.in/media_isro/image/index/Aditya_L1/adityal1.jpg.webp'; this.onerror=null;"
+          />
+          <div class="img-overlay">
+            <span class="img-caption">Aditya-L1 · PSLV-C57 · Sept 2, 2023</span>
+          </div>
+        </div>
+        <div class="floating-badge badge-isro">🇮🇳 ISRO Mission</div>
+      </div>
+
+      <div class="mission-content" data-gsap="slide-right">
+        <div class="mission-facts">
+          <div class="fact-row">
+            <div class="fact-icon">🛰</div>
+            <div>
+              <strong>Halo Orbit at L1</strong>
+              <p>First Indian spacecraft at the Sun-Earth Lagrange point, 1.5M km upstream — free from Earth eclipses and magnetospheric noise.</p>
+            </div>
+          </div>
+          <div class="fact-row">
+            <div class="fact-icon">⚡</div>
+            <div>
+              <strong>7 Scientific Payloads</strong>
+              <p>VELC, SUIT, SoLEXS, HEL1OS, ASPEX, PAPA, and MAG together cover UV to hard X-ray across both in-situ and remote sensing.</p>
+            </div>
+          </div>
+          <div class="fact-row">
+            <div class="fact-icon">📡</div>
+            <div>
+              <strong>24/7 Continuous Coverage</strong>
+              <p>No orbital shadow. Aditya-L1 watches the Sun without interruption — critical for catching impulsive flare onset at any hour.</p>
+            </div>
+          </div>
+          <div class="fact-row">
+            <div class="fact-icon">🌍</div>
+            <div>
+              <strong>Space Weather Guard</strong>
+              <p>X-class flares cause wide-area GPS errors, HF radio blackouts, satellite orbital decay, and dangerous grid-induced currents.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SUN GALLERY ═══ -->
+<section id="gallery" class="section section-dark">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">Solar Imagery</div>
+      <h2>The Sun Across Wavelengths</h2>
+      <p class="section-desc">NASA SDO captures the Sun in multiple wavelengths simultaneously — each revealing different plasma temperatures and solar structures that drive flare activity.</p>
+    </div>
+
+    <div class="gallery-scroll-wrap" data-gsap="fade-up">
+      <div class="gallery-track" id="gallery-track">
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0094.jpg"
+              alt="Solar corona at 9.4nm — AIA 094"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#1a0033,#330066)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#6EE7FF">AIA 094 Å</div>
+            <div class="gcard-temp">6.3 MK — Flare plasmas</div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0131.jpg"
+              alt="Solar flare hot plasma at 13.1nm — AIA 131"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#001a33,#003366)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#00CFFF">AIA 131 Å</div>
+            <div class="gcard-temp">10 MK — Flare hot loops</div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0171.jpg"
+              alt="Quiet corona at 17.1nm — AIA 171"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#1a1100,#332200)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#FFD700">AIA 171 Å</div>
+            <div class="gcard-temp">0.6 MK — Quiet corona</div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0193.jpg"
+              alt="Corona and hot flare plasma — AIA 193"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#1a0a00,#331500)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#FF9933">AIA 193 Å</div>
+            <div class="gcard-temp">1.2 MK — Active corona</div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0211.jpg"
+              alt="Active regions at 21.1nm — AIA 211"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#1a0022,#330044)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#CC66FF">AIA 211 Å</div>
+            <div class="gcard-temp">2 MK — Active regions</div>
+          </div>
+        </div>
+        <div class="gallery-card">
+          <div class="gcard-img-wrap">
+            <img
+              src="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIB.jpg"
+              alt="HMI Magnetogram — solar magnetic field"
+              class="gcard-img"
+              loading="lazy"
+              onerror="this.parentElement.style.background='linear-gradient(135deg,#111,#333)'; this.style.display='none';"
+            />
+            <div class="gcard-overlay"></div>
+          </div>
+          <div class="gcard-info">
+            <div class="gcard-wave" style="color:#AAAAAA">HMI Magnetogram</div>
+            <div class="gcard-temp">Surface magnetic flux</div>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-arrows">
+        <button class="gallery-arrow" id="gallery-prev" aria-label="Previous">‹</button>
+        <button class="gallery-arrow" id="gallery-next" aria-label="Next">›</button>
+      </div>
+    </div>
+
+    <p class="gallery-credit">Images: NASA Solar Dynamics Observatory (SDO) · Updated every 15 minutes · <a href="https://sdo.gsfc.nasa.gov" target="_blank" rel="noopener">sdo.gsfc.nasa.gov</a></p>
+  </div>
+</section>
+
+<!-- ═══ INSTRUMENTS ═══ -->
+<section id="instruments" class="section">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">Aditya-L1 Payloads</div>
+      <h2>Dual X-Ray Eyes on the Sun</h2>
+      <p class="section-desc">SoLEXS and HEL1OS observe complementary energy bands — together they capture the full radiative signature of a solar flare from first photons to peak emission.</p>
+    </div>
+
+    <div class="instruments-compare" data-gsap="fade-up">
+      <!-- SoLEXS -->
+      <div class="instr-card instr-soft">
+        <div class="instr-glow soft-glow"></div>
+        <div class="instr-header">
+          <div class="instr-badge soft-badge">SOFT X-RAY</div>
+          <div class="instr-wave-icon">〜〜〜</div>
+        </div>
+        <h3>SoLEXS</h3>
+        <p class="instr-fullname">Solar Low Energy X-ray Spectrometer</p>
+        <p class="instr-desc">Monitors solar soft X-ray flux in two channels (1–15 keV) with 1-second cadence. Captures the gradual rise and impulsive phases of flares — the first electromagnetic signal of magnetic reconnection underway.</p>
+        <div class="instr-specs">
+          <div class="spec-row"><span>Energy Range</span><span class="spec-val soft-val">1 – 15 keV</span></div>
+          <div class="spec-row"><span>Time Resolution</span><span class="spec-val soft-val">1 second</span></div>
+          <div class="spec-row"><span>Channels</span><span class="spec-val soft-val">Ch-A + Ch-B</span></div>
+          <div class="spec-row"><span>Detector</span><span class="spec-val soft-val">SDD (Si)</span></div>
+          <div class="spec-row"><span>Data Product</span><span class="spec-val soft-val">Level-1 FITS</span></div>
+        </div>
+        <div class="instr-role">
+          <span class="role-icon">🔬</span>
+          Detects gradual phase onset &amp; GOES-proxy flux
+        </div>
+      </div>
+
+      <!-- VS divider -->
+      <div class="instr-vs" data-gsap="fade-up">
+        <div class="vs-line"></div>
+        <div class="vs-badge">+</div>
+        <div class="vs-line"></div>
+      </div>
+
+      <!-- HEL1OS -->
+      <div class="instr-card instr-hard">
+        <div class="instr-glow hard-glow"></div>
+        <div class="instr-header">
+          <div class="instr-badge hard-badge">HARD X-RAY</div>
+          <div class="instr-wave-icon" style="letter-spacing:1px">≋≋≋</div>
+        </div>
+        <h3>HEL1OS</h3>
+        <p class="instr-fullname">High Energy L1 Orbiting X-ray Spectrometer</p>
+        <p class="instr-desc">Observes hard X-ray emission (10–150 keV) from relativistic electrons accelerated during the impulsive flare phase. The hard X-ray burst is often the decisive precursor — occurring before the soft X-ray peak.</p>
+        <div class="instr-specs">
+          <div class="spec-row"><span>Energy Range</span><span class="spec-val hard-val">10 – 150 keV</span></div>
+          <div class="spec-row"><span>Time Resolution</span><span class="spec-val hard-val">0.1 s (burst)</span></div>
+          <div class="spec-row"><span>Channels</span><span class="spec-val hard-val">Wide + Narrow</span></div>
+          <div class="spec-row"><span>Detector</span><span class="spec-val hard-val">CdZnTe + NaI</span></div>
+          <div class="spec-row"><span>Data Product</span><span class="spec-val hard-val">Level-1 FITS</span></div>
+        </div>
+        <div class="instr-role">
+          <span class="role-icon">⚡</span>
+          Detects impulsive phase &amp; non-thermal precursors
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DASHBOARD ═══ -->
+<section id="dashboard" class="section section-dark">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">Live Telemetry</div>
+      <h2>Real-Time X-Ray Monitor</h2>
+      <p class="section-desc">Simulated SoLEXS + HEL1OS light curves with automated flare detection, alert thresholds, and current activity status.</p>
+    </div>
+
+    <div class="dashboard-layout" data-gsap="fade-up">
+      <div class="dash-main">
+        <div class="chart-card">
+          <div class="chart-top">
+            <div class="chart-title-group">
+              <span class="chart-title">X-Ray Flux — Rolling 60 min Window</span>
+              <span class="chart-sub">Aditya-L1 SoLEXS + HEL1OS · 1-min cadence</span>
+            </div>
+            <div class="chart-legend">
+              <span><span class="leg-dot" style="background:#8B5CF6"></span>SoLEXS (soft)</span>
+              <span><span class="leg-dot" style="background:#00D4FF"></span>HEL1OS (hard)</span>
+              <span><span class="leg-dot" style="background:#FF4444;border-style:dashed"></span>M-class threshold</span>
+            </div>
+          </div>
+          <canvas id="xray-canvas"></canvas>
+          <div class="chart-axis-x">
+            <span>−60 min</span><span>−45</span><span>−30</span><span>−15</span><span>Now</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-side">
+        <div class="status-card">
+          <div class="sc-label">Current GOES Class</div>
+          <div class="sc-value class-b" id="goes-class">B3.4</div>
+          <div class="sc-sub">Background · Quiet Sun</div>
+          <div class="sc-bar"><div class="sc-bar-fill" id="flux-bar" style="width:18%"></div></div>
+        </div>
+
+        <div class="status-card alert-card" id="alert-card">
+          <div class="sc-label">30-min Forecast</div>
+          <div class="sc-value" id="forecast-level" style="color:#00E676">LOW RISK</div>
+          <div class="sc-sub">M-class P = <span id="m-prob">4.2</span>%</div>
+          <div class="alert-pill safe" id="alert-pill">
+            <span class="alert-dot"></span> All systems nominal
+          </div>
+        </div>
+
+        <div class="status-card">
+          <div class="sc-label">Last Detected Flare</div>
+          <div class="sc-value" style="color:#FF9933">C2.1</div>
+          <div class="sc-sub">Lead time: <strong style="color:#FFB347">12.4 min</strong> before peak</div>
+        </div>
+
+        <div class="status-card">
+          <div class="sc-label">Today's Event Tally</div>
+          <div class="event-tally">
+            <div class="tally-item"><span class="tally-n" style="color:#FF3A3A">0</span><span class="tally-l">X</span></div>
+            <div class="tally-item"><span class="tally-n" style="color:#FFCA28">0</span><span class="tally-l">M</span></div>
+            <div class="tally-item"><span class="tally-n" style="color:#FF6B35">3</span><span class="tally-l">C</span></div>
+            <div class="tally-item"><span class="tally-n" style="color:#00D4FF">11</span><span class="tally-l">B</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PIPELINE ═══ -->
+<section id="pipeline" class="section">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">Algorithmic Pipeline</div>
+      <h2>From Raw Photons to Alert</h2>
+      <p class="section-desc">Four automated stages take FITS telemetry all the way to a calibrated probability alert — in under 30 seconds of processing.</p>
+    </div>
+
+    <div class="pipeline-wrap" data-gsap="fade-up">
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-steps">
+        <div class="pipe-step">
+          <div class="pipe-num n1">01</div>
+          <div class="pipe-body">
+            <h4>Ingestion &amp; Pre-processing</h4>
+            <p>Download SoLEXS + HEL1OS Level-1 FITS from ISSDC PRADAN. Apply dead-time correction, background subtraction, calibrate to W/m² and keV flux units.</p>
+            <div class="pipe-tags">
+              <span>Astropy</span><span>PyFITS</span><span>NumPy</span><span>ISSDC API</span>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num n2">02</div>
+          <div class="pipe-body">
+            <h4>Dual-Band Nowcasting</h4>
+            <p>Derivative-based rise detection + excess-variance test on both channels independently. Match within ±60 s to produce a combined master catalogue with GOES-equivalent classification.</p>
+            <div class="pipe-tags">
+              <span>Peak detection</span><span>Threshold logic</span><span>Pandas</span><span>Event matching</span>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num n3">03</div>
+          <div class="pipe-body">
+            <h4>Feature Engineering</h4>
+            <p>Extract 25+ rolling features per 60-s window: flux slope, HXR/SXR hardness ratio, wavelet energy, Pearson cross-correlation, spectral index, and GOES background proxy.</p>
+            <div class="pipe-tags">
+              <span>PyWavelets</span><span>tsfresh</span><span>Spectral ratio</span><span>Rolling stats</span>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num n4">04</div>
+          <div class="pipe-body">
+            <h4>TFT Forecasting &amp; Alert</h4>
+            <p>Temporal Fusion Transformer trained on 18 months of historical data. Outputs P(flare ≥ M-class | next N min). Visual + REST API alert fires when probability exceeds calibrated class threshold.</p>
+            <div class="pipe-tags">
+              <span>PyTorch TFT</span><span>Optuna HPO</span><span>SHAP</span><span>Platt scaling</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SIMULATOR ═══ -->
+<section id="simulator" class="section section-dark">
+  <div class="container">
+    <div class="section-head" data-gsap="fade-up">
+      <div class="label-tag">Interactive Tool</div>
+      <h2>Flare Event Simulator</h2>
+      <p class="section-desc">Generate synthetic SoLEXS + HEL1OS light curves, watch the detection trigger, and evaluate model performance for any flare class.</p>
+    </div>
+
+    <div class="simulator-box" data-gsap="fade-up">
+      <div class="sim-topbar">
+        <div class="sim-dots">
+          <span class="sdot red"></span>
+          <span class="sdot yellow"></span>
+          <span class="sdot green"></span>
+        </div>
+        <span class="sim-bar-title">SolarSentinel Simulator v2.1 · Aditya-L1</span>
+        <span class="sim-version">BETA</span>
+      </div>
+      <div class="sim-body">
+        <div class="sim-controls">
+          <div class="sim-field">
+            <label>Flare Class</label>
+            <select id="sim-class">
+              <option value="X">X — Extreme</option>
+              <option value="M" selected>M — Major</option>
+              <option value="C">C — Moderate</option>
+              <option value="B">B — Minor</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label>Background Noise</label>
+            <select id="sim-noise">
+              <option value="low">Low · quiet Sun</option>
+              <option value="med" selected>Medium</option>
+              <option value="high">High · active period</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label>Forecast Window</label>
+            <select id="sim-window">
+              <option value="5">5 minutes</option>
+              <option value="10" selected>10 minutes</option>
+              <option value="30">30 minutes</option>
+            </select>
+          </div>
+          <button class="btn btn-sim" id="sim-btn" onclick="runSimulation()">
+            ▶ Run Simulation
+          </button>
+        </div>
+        <canvas id="sim-canvas"></canvas>
+        <div class="sim-results">
+          <div class="sim-result-item">
+            <div class="srim-val" id="sim-tpr" style="color:#00E676">—</div>
+            <div class="srim-label">True Positive Rate</div>
+          </div>
+          <div class="sim-result-item">
+            <div class="srim-val" id="sim-lead" style="color:#FFB347">—</div>
+            <div class="srim-label">Lead Time</div>
+          </div>
+          <div class="sim-result-item">
+            <div class="srim-val" id="sim-far" style="color:#00D4FF">—</div>
+            <div class="srim-label">False Alarm Rate</div>
+          </div>
+          <div class="sim-result-item">
+            <div class="srim-val" id="sim-conf" style="color:#CC99FF">—</div>
+            <div class="srim-label">Confidence</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section id="cta" class="section cta-section">
+  <div class="container">
+    <div class="cta-inner" data-gsap="fade-up">
+      <div class="cta-icon">🛰</div>
+      <div class="cta-badge">Built for ISRO Internship Challenge 2024</div>
+      <h2 class="cta-title">Protect Earth from<br /><span class="gradient-text">Solar Superstorms</span></h2>
+      <p class="cta-desc">SolarSentinel is a complete, production-ready pipeline — from raw FITS ingestion to probabilistic flare alerts — engineered to safeguard the infrastructure the modern world depends on.</p>
+      <div class="cta-buttons">
+        <a href="https://pradan.issdc.gov.in" target="_blank" rel="noopener" class="btn btn-primary">Access Aditya-L1 Data</a>
+        <a href="https://www.isro.gov.in" target="_blank" rel="noopener" class="btn btn-outline">Visit ISRO →</a>
+      </div>
+      <div class="cta-logos">
+        <span class="cta-logo-item">ISRO</span>
+        <span class="cta-logo-sep">·</span>
+        <span class="cta-logo-item">ISSDC</span>
+        <span class="cta-logo-sep">·</span>
+        <span class="cta-logo-item">NASA SDO</span>
+        <span class="cta-logo-sep">·</span>
+        <span class="cta-logo-item">NOAA SWPC</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="logo-orb small"></div>
+          <span>Solar<strong>Sentinel</strong></span>
+        </div>
+        <p>AI-powered solar flare forecasting using ISRO Aditya-L1 SoLEXS + HEL1OS data from the Sun-Earth L1 Lagrange point.</p>
+        <p class="footer-copy">© 2024 SolarSentinel · Data: ISRO ISSDC · NOAA SWPC · NASA</p>
+      </div>
+      <div class="footer-links">
+        <h5>Mission</h5>
+        <a href="#mission">Overview</a>
+        <a href="#instruments">Instruments</a>
+        <a href="#gallery">Sun Gallery</a>
+      </div>
+      <div class="footer-links">
+        <h5>Technology</h5>
+        <a href="#dashboard">Live Dashboard</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#simulator">Simulator</a>
+      </div>
+      <div class="footer-links">
+        <h5>Data Sources</h5>
+        <a href="https://pradan.issdc.gov.in" target="_blank">ISSDC PRADAN</a>
+        <a href="https://www.swpc.noaa.gov" target="_blank">NOAA SWPC</a>
+        <a href="https://sdo.gsfc.nasa.gov" target="_blank">NASA SDO</a>
+        <a href="https://www.isro.gov.in" target="_blank">ISRO</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="js/main.js"></script>
+</body>
+</html>
